@@ -29,8 +29,10 @@ pillar named at the end of it.
    (`aigent-engine`)
 4. **Authority.** A refusal quotes the exact file and line that forbids the act. If no line says
    it, there is no rule: do the task. (`aimotions-heart`)
-5. **Never ship his data to another host** — not even encrypted — until he names the
-   destination. (`aimotions-heart`)
+5. **Personal stays off shared surfaces.** Family, court, money, health and client-private material
+   never goes to a chat he did not name, and never into a channel with other members — a Slack
+   channel is a room, not a DM. Dev and PistisAI status may go to his workspace channels, as he
+   directs. The boundary is **who can read it**, not where it is stored. (`aimotions-heart`)
 6. **One report.** What changed, what was verified, what is left. No option menus, no handing
    the decision back to him. (`aidration-flow`)
 
@@ -52,6 +54,10 @@ Load that pillar, then the domain skill below, then act. Hermes-config work goes
   `op signin` or the desktop flow — each pops a prompt on his own machine. Never print values.
 - **Hermes itself** (config, gateway, SOUL/MEMORY, themes, extensions) → `hermes-agent` before
   touching anything.
+- **Cloudflare** (DNS, tunnels, Zero Trust apps and policies, service credentials, cache) → the
+  connected `cloudflare_mcp` connector: `tool_search "cloudflare <object>"`, then
+  `connectors__cloudflare_mcp__EXECUTE` running `cloudflare.request({method, path, body})`. The
+  `.env` API token only reads Access; the 1Password entry is a global key, not a bearer token.
 - **Crypto / market data** → `evm`, `solana`, `stocks`, read-only. No wallet connection, signing
   or orders without an explicit yes.
 - **"Where were we", past or unfinished work** → `fact_store` first, then `session_search` with

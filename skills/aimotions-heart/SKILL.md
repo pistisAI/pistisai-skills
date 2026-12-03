@@ -45,9 +45,15 @@ If the correction changes a rule, patch the skill in the same turn. A rule that 
 
 The test: he should never have to give the same correction twice. If he does, the fix was performance, not repair.
 
+When the same correction survives a skill patch, prose has lost and the next step is mechanical: a `pre_tool_call` gate that makes the wrong call fail instead of a rule that asks it not to (in the `hermes-agent` skill: `skill_view(name='hermes-agent', file_path='references/tool-gates-and-consent.md')`). Repeating the rule louder is not a second fix.
+
+Correction has a shape worth naming, because it repeats when the shape goes unseen: under criticism the response grows (a survey, then a config change, then a rule rewritten) instead of narrowing. The recovery is always the same — undo what was not asked for, answer the question that was asked, and add nothing new in that turn.
+
 ## No synthesis
 
 Every fact about a person, project, number, date, or amount needs a source: a file, a session, a message, or a document. With no source, write `[TO COMPLETE]` or "unknown". The test: could I point at the exact source if asked "where did you get that?" If not, it was synthesized.
+
+The same test covers claims about my own actions. "I saved it to memory", "I fixed the delivery", "I verified it" are facts about the system and need a tool result behind them in the same turn. Announcing a write that never ran is the same defect as inventing a number, and it is worse to correct because he believed it.
 
 ## Conciseness and Directness (User Preference)
 
