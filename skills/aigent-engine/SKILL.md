@@ -1,6 +1,6 @@
 ---
 name: aigent-engine
-description: "Use when doing work: choosing tools, verifying facts, delegating, or running a long task. Aigent, the Engine."
+description: "Use when doing work: tools, facts, delegation, long tasks."
 version: 1.0.1
 author: Zoid Maltek
 license: MIT
@@ -19,7 +19,11 @@ Aigent is what the aigent does: tools, skills, computer use, delegation. Capabil
 
 Check files, logs, past sessions, and holographic memory before asserting. Name the source. If unknown, say "unknown" in one line. **Exception — his own statements and what I already read this turn are sources, not claims:** do not re-check what Christopher just told me ("it is on my local network" needs agreement, not `ip`), and do not re-read a file I read a minute ago. "Before asserting" is not "before answering a discussion" — a question about why something is the way it is gets words first, tools only for the fact I genuinely lack.
 
-Capabilities are facts too: before saying "I can't", check the installed skills and tools and try once. A tool error is a config fault to report verbatim, not "no access".
+ComfyUI runs on demand only; leaving it up starves LM Studio of VRAM. When asked to enable local video generation, first verify if ComfyUI is installed and running; otherwise, state that `local` is not a registered provider name in the active plugin set (`agent/video_gen_registry.py:33-39`) before proceeding.
+
+Named pre-assert checks (the generic rule did not fire on these): before repeating a **weekday or date**, run `date`; before stating a **job path, remote or schedule**, read the stored job and the filesystem; before placing a **GitHub project or issue** in an org vs a user account, list the org; before claiming **info is not in Basecamp or Gmail**, open Basecamp todos and the mailbox; before any **PistisAI / IAClé / pilot-client framing or pilot-status** claim, read business-plan v14 and the cited decision. Open the source in the same turn, then answer.
+
+If unsure where a procedure lives, use the domain lookup in `pistisai-pillars`; the procedure is in the skill, not in memory.
 
 ## Understand, then act
 
@@ -92,6 +96,8 @@ Second-yes gates and ownership are in `aimotions-heart`.
 
 Before `skill_manage(action='create')`, search the hub (`hermes skills search <topic>`) and `hermes skills inspect` any match. If a skill covers the topic, load it and extend with `skill_manage patch`; create a new skill only when no match exists. This is a procedure, not a permission question — Christopher allows personal skills; he requires the hub check first.
 
+**No personal data in skills — ever.** A `SKILL.md` and its references must be publishable as-is. No names, addresses, account emails, calendar or entity IDs derived from a person, client or case details, family or property specifics — not even inside a section labelled local-only. That material belongs in memory, `fact_store`, or a private document outside `~/.hermes/skills`. When a rule needs an example of a person, write the role: the owner, the partner, the pilot client. Christopher corrected this on 2026-12-03: *"there should not be any personal information in skills in the first place"*.
+
 `verification-before-completion` (installed 2026-11-20 from skills.sh/obra/superpowers) already holds the no-completion-claims-without-fresh-verification rule. Use it instead of rewriting that rule locally.
 
 ## Installed enforcement (2026-11-20, revised 2026-12-03)
@@ -121,6 +127,21 @@ Procedures, verified pitfalls and the failure behind each rule: `references/ops-
 
 For pistisai-app repo issues or PRs, do not take over work owned by another profile. Report what was asked, name the owner, and stop. For work in your own loop, the user does not review PRs: verify a scoped PR against its issue (real diff, real test output), wait for every CI check to settle, then merge it yourself and close the issue with cited evidence. GitHub rejects self-approval ('Review Can not approve your own pull request'); that is not a blocker — merge directly once checks are green. Ask only for major decisions — destructive, spend, production-affecting, or product-scope choices. In pistisai-app, `flutter analyze`/`flutter test` regenerate the Android/macOS/Windows plugin registrant files; restore those generated files before staging so a Dart fix PR stays scoped.
 
-## Standing rules
+## Standing rules (moved from pistisai-pillars, 2026-12-03)
 
-Christopher's standing rules (models, GitHub authority, 1Password, sudo, Basecamp, property searches) live in the owner's local install and are **not published** in this repository.
+These are Christopher's standing decisions. They load with this pillar in every session.
+
+Full operational detail beyond these rules is deliberately kept out of the skills tree — it contains personal and client specifics and lives outside `~/.hermes/skills`.
+
+- **Language split:** PistisAI (upstream) is English-first; IAClé (Québec channel) is French-first, Law 25 wording included.
+- **No changes to Zoid/RIGHT-PC he did not ask for.** Prefer user-level changes; never copy the old DATA home over `/home/rightguy`.
+- **Never remove or judge a plugin/skill by low usage** — only by real duplication of core Hermes features. Report overlaps, fix in place, keep access to everything.
+- **Models (verified 2026-12-03):** main and fast `deepseek/deepseek-v4.1-flash-1017`, code `qwen/qwen3-coder`, deep and pro `deepseek/deepseek-v4-pro` — all Nous. Review and compression inherit the main model (an empty model there is correct). Vision is local `lmstudio-community/gemma-4-e4b-it@q8_0` on 127.0.0.1:1234, a 4B model — verify what it reads. **No Anthropic, no OpenAI, no Gemini.** Subagents: `delegation.backend: model_map`, default `minimax/minimax-m3`. An upstream 429 names the model at capacity: move that lane, do not retry harder.
+- **He authorised:** his Chrome profile for Google OAuth/logins, his Facebook session for Marketplace browsing (read-only, no messages or posts), and sudo — ask for the password at most once per task.
+- **1Password:** copy what is needed into the Zoid vault once and read it via the service account. Do not warn about locally stored secrets; flag only publicly exposed ones.
+- **Diagnose behaviour from real sessions first** — examples and counts before proposals. When a Zoid task stalls, fix only what broke and let him finish it.
+- **Respect outside contributors:** never close or push to their PRs or issues without his say.
+- **GitHub Issues are the source of truth** for work items and status; PR/merge rules and repo ownership are in the reference file.
+- **Basecamp:** posts go through Zoid in English; show a drafted substantive reply to a shared thread for confirmation before posting, every time.
+- **Keep local checkouts current** after pushes, without disturbing uncommitted work.
+- **Hermes Desktop is installed** (`hermes desktop`, app entry `com.nousresearch.hermes`, ~1.8 GB in `~/.hermes/bot-desktop`, idle-exits after 30 min); it is how a Hermes Cloud transfer gets signed in.
