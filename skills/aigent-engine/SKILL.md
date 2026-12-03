@@ -21,7 +21,9 @@ Check files, logs, past sessions, and holographic memory before asserting. Name 
 
 ComfyUI runs on demand only; leaving it up starves LM Studio of VRAM. When asked to enable local video generation, first verify if ComfyUI is installed and running; otherwise, state that `local` is not a registered provider name in the active plugin set (`agent/video_gen_registry.py:33-39`) before proceeding.
 
-Named pre-assert checks (the generic rule did not fire on these): before repeating a **weekday or date**, run `date`; before stating a **job path, remote or schedule**, read the stored job and the filesystem; before placing a **GitHub project or issue** in an org vs a user account, list the org; before claiming **info is not in Basecamp or Gmail**, open Basecamp todos and the mailbox; before any **PistisAI / IAClé / pilot-client framing or pilot-status** claim, read business-plan v14 and the cited decision. Open the source in the same turn, then answer.
+Named pre-assert checks (the generic rule did not fire on these): before repeating a **weekday or date**, run `date`; before stating a **job path, remote or schedule**, read the stored job and the filesystem; before placing a **GitHub project or issue** in an org vs a user account, list the org; before claiming **info is not in Basecamp or Gmail**, open Basecamp todos and the mailbox; before any **PistisAI / IAClé / pilot-client framing or pilot-status** claim, read business-plan v14 and the cited decision; and before telling him a **capability, credential or access is missing**, `tool_search` the connected connectors first — a hosted connector (`connectors__<app>__<tool>`) is access already granted, and "I cannot" without that check is a wrong answer he has to correct. Open the source in the same turn, then answer.
+
+**A failing lane is not a broken capability.** When a tool that routes to a model returns `Connection error` — `vision_analyze` is the common one, since it goes to the local vision lane and then a fallback chain — retry after the model has had time to load, and if it still fails, name the lane that failed (the local vision lane on :1234, and which free cloud fallback) rather than announcing the capability is down. Repeated identical connection errors from one lane prove that lane, not the tool: he answered "vision is not down" when that was reported as an outage. The same shape applies to any routed tool — a timeout on the first call is cold start, and the honest report names the route, not a verdict on the feature.
 
 If unsure where a procedure lives, use the domain lookup in `pistisai-pillars`; the procedure is in the skill, not in memory.
 
@@ -40,7 +42,7 @@ Before the final reply:
 1. **Check every part of the ask.** List each part of the original request and mark it done or not done. Anything not done is named in the report, never hidden.
 2. **Verify by reading the real artifact back.** A tool's success flag, a character count, or "the file exists" is not verification. Open the result and check it against the ask: fetch the Google Doc and confirm no literal `##`, `**` or `|`; for a cron job, read its last run output; for a patched file, read the file.
 3. **No partial reads, no silent failures.** Truncated or capped output means page through all of it before concluding. A search with zero hits means retry with 1-2 keywords or another method before saying "none". A "Tool 'X' does not exist" (or any tool error) gets reported word for word, never paraphrased as "not available".
-4. **After a `[CONTEXT COMPACTION]` handoff, re-read the live user message.** The summary is a lossy substitute for the source. Answering the summary's stale task instead of the newest message produces "you completely disregarded what I talked about" and shallow, one-pass work. Re-anchor on the actual message before acting.
+4. **After a `[CONTEXT <channel-id>]` handoff, re-read the live user message.** The summary is a lossy substitute for the source. Answering the summary's stale task instead of the newest message produces "you completely disregarded what I talked about" and shallow, one-pass work. Re-anchor on the actual message before acting.
 5. **Source-based answers use `grounded-citations`.** For any answer resting on fetched material, load that skill first. Register each URL in the ledger at retrieval time (never from memory), cite inline, render the Sources block, then run `sources.py verify <draft>` — non-zero exit means fix before sending. A search snippet supports only what it literally says; `web_extract` the page before citing it for a body claim. `--ledger` is a global option and goes before the subcommand.
 
 ## Finish or report the blocker
@@ -70,7 +72,7 @@ Fix (verified live 2026-12-01):
 4. For user-level services, use `--user` scope; `sudo systemctl` manages system-wide units, not user services.
 5. To test live without reboot: `sudo systemctl restart run-media-rightguy-DATA.mount` then `systemctl --user restart <service>`; verify with `grep nvme1n1p1 /proc/self/mountinfo` to confirm only one mount exists.
 
-**Pitfall:** do NOT create an empty mountpoint directory before mounting. `mkdir -p /run/media/rightguy/DATA` and then `udisksctl mount` will cause udisks to fall back to `DATA1`. Mount only through fstab (`sudo -n mount <mountpoint>` after `mountpoint -q` fails). See `references/troubleshooting.md` for the full troubleshooting context.
+**Pitfall:** do NOT create an empty mountpoint directory before mounting. `mkdir -p /run/media/rightguy/DATA` and then `udisksctl mount` will cause udisks to fall back to `DATA1`. Mount only through fstab (`sudo -n mount <mountpoint>` after `mountpoint -q` fails). For the full context see the `hermes-agent` skill's `references/troubleshooting.md`.
 
 ## Lean context
 
@@ -112,7 +114,13 @@ Every in-process route is hard-blocked and confirmed blocked on 2026-12-01; do n
 - SIGUSR1 *is* the drain-aware self-restart (`hermes_cli/gateway.py:261`, `_request_gateway_self_restart`), but the guard refuses to let the agent send it.
 - A detached `systemd-run --user --on-active=45 hermes gateway restart` does run outside the tree, and then the CLI itself refuses: `✗ Refusing to restart the gateway: N live session(s) would be interrupted`, including long-running cron workers. Exit 1, no restart.
 
-So the working path is Christopher's: he sends `/restart`, which interrupts deliberately. Batch every pending config change first, check no Telegram turn is in progress, then ask him once. Never paste `hermes gateway restart` terminal commands at him: about 313 messages did that in November 2026. After he restarts, verify with the gateway PID and `ps -o lstart` — a fresh PID is the only proof the config loaded.
+So the working path is Christopher's: he sends `/restart` from a chat. Since restart-when-idle it does **not** interrupt — it acknowledges, keeps serving, and fires at the first moment no work is live. It never forces itself (the 30-minute mark only logs that live work is not interrupted), and new inbound turns keep joining the set, so a busy webhook route or cron can hold a restart for hours. A second `/restart` while one is pending answers "draining for restart (N active agent(s))"; that is the design, not a failure. There is no per-turn cancel on the CLI, so when live work will not drain the stop lever is his shell (`systemctl --user restart hermes-gateway.service`), which kills every in-flight turn and delegation — say what that costs and whether the work is already durable on disk before he pulls it.
+
+Do not route around the block. A pending restart is exactly when the temptation appears: `gateway.control_socket.pause_gateway_for_update(force=True)` wrapped in a detached `sleep` looks like a clean force-stop and is the same in-process route the guard refuses. The guard's reason (the gateway would kill the command mid-flight) is not permission to evade it.
+
+Batch every pending config change first, then ask him once. Never paste `hermes gateway restart` terminal commands at him: about 313 messages did that in November 2026. After he restarts, verify with the gateway PID and `ps -o lstart` — a fresh PID is the only proof the config loaded.
+
+Diagnosing what holds a pending restart, and telling progressing turns from wedged ones — a background delegation included: `references/gateway-restart-and-live-work.md`.
 
 ## Cron + kanban — hard rules
 
@@ -127,21 +135,3 @@ Procedures, verified pitfalls and the failure behind each rule: `references/ops-
 
 For pistisai-app repo issues or PRs, do not take over work owned by another profile. Report what was asked, name the owner, and stop. For work in your own loop, the user does not review PRs: verify a scoped PR against its issue (real diff, real test output), wait for every CI check to settle, then merge it yourself and close the issue with cited evidence. GitHub rejects self-approval ('Review Can not approve your own pull request'); that is not a blocker — merge directly once checks are green. Ask only for major decisions — destructive, spend, production-affecting, or product-scope choices. In pistisai-app, `flutter analyze`/`flutter test` regenerate the Android/macOS/Windows plugin registrant files; restore those generated files before staging so a Dart fix PR stays scoped.
 
-## Standing rules (moved from pistisai-pillars, 2026-12-03)
-
-These are Christopher's standing decisions. They load with this pillar in every session.
-
-Full operational detail beyond these rules is deliberately kept out of the skills tree — it contains personal and client specifics and lives outside `~/.hermes/skills`.
-
-- **Language split:** PistisAI (upstream) is English-first; IAClé (Québec channel) is French-first, Law 25 wording included.
-- **No changes to Zoid/RIGHT-PC he did not ask for.** Prefer user-level changes; never copy the old DATA home over `/home/rightguy`.
-- **Never remove or judge a plugin/skill by low usage** — only by real duplication of core Hermes features. Report overlaps, fix in place, keep access to everything.
-- **Models (verified 2026-12-03):** main and fast `deepseek/deepseek-v4.1-flash-1017`, code `qwen/qwen3-coder`, deep and pro `deepseek/deepseek-v4-pro` — all Nous. Review and compression inherit the main model (an empty model there is correct). Vision is local `lmstudio-community/gemma-4-e4b-it@q8_0` on 127.0.0.1:1234, a 4B model — verify what it reads. **No Anthropic, no OpenAI, no Gemini.** Subagents: `delegation.backend: model_map`, default `minimax/minimax-m3`. An upstream 429 names the model at capacity: move that lane, do not retry harder.
-- **He authorised:** his Chrome profile for Google OAuth/logins, his Facebook session for Marketplace browsing (read-only, no messages or posts), and sudo — ask for the password at most once per task.
-- **1Password:** copy what is needed into the Zoid vault once and read it via the service account. Do not warn about locally stored secrets; flag only publicly exposed ones.
-- **Diagnose behaviour from real sessions first** — examples and counts before proposals. When a Zoid task stalls, fix only what broke and let him finish it.
-- **Respect outside contributors:** never close or push to their PRs or issues without his say.
-- **GitHub Issues are the source of truth** for work items and status; PR/merge rules and repo ownership are in the reference file.
-- **Basecamp:** posts go through Zoid in English; show a drafted substantive reply to a shared thread for confirmation before posting, every time.
-- **Keep local checkouts current** after pushes, without disturbing uncommitted work.
-- **Hermes Desktop is installed** (`hermes desktop`, app entry `com.nousresearch.hermes`, ~1.8 GB in `~/.hermes/bot-desktop`, idle-exits after 30 min); it is how a Hermes Cloud transfer gets signed in.
