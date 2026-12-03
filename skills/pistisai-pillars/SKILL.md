@@ -2,7 +2,7 @@
 name: pistisai-pillars
 description: "Use first: routes any task across the four pillars."
 version: 1.1.0
-author: Christopher Maltais
+author: PistisAI
 license: MIT
 ---
 
@@ -64,7 +64,7 @@ Load that pillar, then the domain skill below, then act. Hermes-config work goes
 - Christopher's **standing rules** (models and lanes, GitHub/PR authority, 1Password, sudo,
   Desktop, Basecamp) → `aigent-engine`, "Standing rules".
 - **Operational detail** — GitHub App creation, Cloudflare/access branding, property searches,
-  Hermes backup/restore, Slack/Discord → the local-only `standing-rules.md` (not published).
+  Hermes backup/restore, Slack/Discord — kept out of this repository, because it carries personal and client specifics.
 - **Brand**: pillars, Titans, myth, identity notes, palette → `references/brand-framework.md`.
 - **Product shape**: self-contained interface, connectors only when the user connects one →
   `references/product-shape.md`.

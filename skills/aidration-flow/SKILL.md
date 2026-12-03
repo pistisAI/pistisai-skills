@@ -1,6 +1,6 @@
 ---
 name: aidration-flow
-description: "Use when routing a task, continuing unfinished work, or orchestrating several steps. Aidration, the Flow."
+description: "Use when routing, continuing work, or orchestrating steps."
 version: 1.0.1
 author: Zoid Maltek
 license: MIT
