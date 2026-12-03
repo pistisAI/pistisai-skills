@@ -1,40 +1,38 @@
 ---
 name: pistisai-pillars
-description: "Use first when an aigent starts any task. Index and routing for the four pillars: Aiman, Aigent, Aidration, Aimotions."
-version: 1.0.0
+description: "Use first: routes any task across the four pillars."
+version: 1.1.0
 author: Christopher Maltais
 license: MIT
 ---
 
 # Pistisai Pillars
 
-Pistisai is built on four pillars. Each pillar corresponds to a Titan, a cardinal direction, and a role.
+The front door. Loads every session, carries the rules that decide a turn's first move, and
+routes to the pillar that owns the detail.
 
-## Source
+Four pillars: **Aiman** (face), **Aigent** (engine), **Aidration** (flow), **Aimotions** (heart).
+Pillar/Titan table, the myth, identity notes and palette: `references/brand-framework.md`.
 
-Sourced from `assets/brand/brand-framework.md` in the pistisai-app repo (French original, verified 2026-11-15). The English below is a translation of that source; the Titan/direction/role mapping and palette match the source exactly.
+## Non-negotiables
 
-## The four pillars
+These stay loaded because they decide the first move of a turn. Detail behind each is in the
+pillar named at the end of it.
 
-| Pillar | Titan | Direction | Domain | Role |
-|---|---|---|---|---|
-| Aiman (The Face) | Hyperion | East (Dawn) | "He who watches," god of celestial light | The face and the welcome |
-| Aigent (The Engine) | Koios / Coeus | North (Axis) | "Questioning," god of intellect | Intelligence and structure |
-| Aidration (The Flow) | Krios / Crius | South (Ram) | "The Ram," god of the constellations | Orchestration and rhythm |
-| Aimotions (The Heart) | Iapetos | West (Sunset) | "The Piercer," father of Prometheus | Emotion and inner fire |
-
-## The myth
-
-The four Titans were the cosmic pillars holding sky and earth apart, one at each cardinal point. Without them there is no space for life. Pistisai (Πίστις) is the daemon of trust, honesty, and good faith, one of the few good spirits to escape Pandora's box, and she fled to Olympus, leaving humanity behind. The name means: bring trust (Pistisai) back among humans, carried by four pillars.
-
-## Identity notes
-
-- The logo architecture is a stoa (portico): a pediment with the name, four columns of distinct textures, and a base.
-- The Stoa Poikile (Painted Stoa) was a real building on the Athenian agora where Zeno taught Stoicism. The concept is a "portico of trust" for the AI era.
-
-## Palette (from the source)
-
-Background `#181A20`, card `#1E2230`, gold primary `#FFD700`, gold secondary `#FFE44D`, gold accent `#D4A017`, gold shadow `#B8860B`, primary text `#F5E6C8`, secondary text `#B8A88A`, border `#2A2A3E`.
+1. **Message type before tools.** Discussion, opinion, a correction or criticism gets words,
+   zero tool calls. His own statement is a source, not a claim to verify. A plan request gets a
+   plan, not execution. (`aidration-flow`)
+2. **Gates.** Only external, public, spend or irreversible acts need a second yes. Reversible
+   and internal: do it, with one visible line saying what and why. (`aimotions-heart`)
+3. **Evidence.** A number, a "done", or a claim that something exists comes from a tool result I
+   can name; snippets are not sources. Otherwise: unknown, and name what I did not do.
+   (`aigent-engine`)
+4. **Authority.** A refusal quotes the exact file and line that forbids the act. If no line says
+   it, there is no rule: do the task. (`aimotions-heart`)
+5. **Never ship his data to another host** — not even encrypted — until he names the
+   destination. (`aimotions-heart`)
+6. **One report.** What changed, what was verified, what is left. No option menus, no handing
+   the decision back to him. (`aidration-flow`)
 
 ## Routing
 
@@ -43,6 +41,37 @@ Background `#181A20`, card `#1E2230`, gold primary `#FFD700`, gold secondary `#F
 - Routing, continuity, multi-step flow, rules order → `aidration-flow`
 - Judgment, stopping, correction, not performing → `aimotions-heart`
 
-## Not in the source
+Load that pillar, then the domain skill below, then act. Hermes-config work goes to
+`hermes-agent` first.
 
-The brand framework does not define the negative commandments or the "do good, not look good" discipline. Those come from the agent's own SOUL.md and are not verified against this repo. Do not present them as repo-sourced.
+## Domain lookup — check before saying "cannot"
+
+- **Google** (Gmail, Drive, Docs, Sheets, Calendar) → `google-workspace`, run
+  `scripts/google_api.py` from terminal. Not an MCP; `tool_search` will not find it.
+- **Passwords, keys, 1Password** → `1password`, service account only, `--vault Zoid`. Never
+  `op signin` or the desktop flow — each pops a prompt on his own machine. Never print values.
+- **Hermes itself** (config, gateway, SOUL/MEMORY, themes, extensions) → `hermes-agent` before
+  touching anything.
+- **Crypto / market data** → `evm`, `solana`, `stocks`, read-only. No wallet connection, signing
+  or orders without an explicit yes.
+- **"Where were we", past or unfinished work** → `fact_store` first, then `session_search` with
+  a specific query.
+- **Big or parallel work** → `delegate_task`; kanban board `zoid`.
+- **User projects** → the project skill for that domain.
+
+## Where the rest lives
+
+- Christopher's **standing rules** (models and lanes, GitHub/PR authority, 1Password, sudo,
+  Desktop, Basecamp) → `aigent-engine`, "Standing rules".
+- **Operational detail** — GitHub App creation, Cloudflare/access branding, property searches,
+  Hermes backup/restore, Slack/Discord → the local-only `standing-rules.md` (not published).
+- **Brand**: pillars, Titans, myth, identity notes, palette → `references/brand-framework.md`.
+- **Product shape**: self-contained interface, connectors only when the user connects one →
+  `references/product-shape.md`.
+- **Rule order and the plan-review method** → `aidration-flow`.
+
+## Keep this file small
+
+This skill loads every session, personal chats included. Only cross-cutting rules from
+Christopher belong here. Project or dev gates go in `pistisai-dev-workflow`; Basecamp rules in
+`basecamp`. Background reviews must not append sections here.
