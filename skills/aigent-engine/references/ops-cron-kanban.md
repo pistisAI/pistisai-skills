@@ -8,16 +8,16 @@ specific failures that produced each rule live here.
 
 On systems where the data drive is mounted via `/etc/fstab`, systemd's `run-media-rightguy-DATA.mount` unit must be ordered **before** services that depend on it (gateway, cron, containers). Without this, a gateway start while the mount is not yet active creates an empty directory, after which `udisksctl` may mount the same drive as `DATA1`, breaking all paths that reference `/run/media/rightguy/DATA`.
 
-Verified incident (2026-12-01): `cron.submit refused ... invalid_params field=cwd` appeared 22 times for `pistisai-queue-progress` because the cron `workdir` (`/run/media/rightguy/DATA/dev/worktrees/cron-main`) was not under a mounted filesystem — the gateway had started before `udisksctl` mounted the drive, and the empty `/run/media/rightguy/DATA` directory was a tmpfs mount. The gateway never discovered the underlying btrfs.
+Verified incident: `cron.submit refused... invalid_params field=cwd` appeared 22 times for `pistisai-queue-progress` because the cron `workdir` (`/run/media/rightguy/DATA/dev/worktrees/cron-main`) was not under a mounted filesystem — the gateway had started before `udisksctl` mounted the drive, and the empty `/run/media/rightguy/DATA` directory was a tmpfs mount. The gateway never discovered the underlying btrfs.
 
 Fix (verified live):
 1. Create a drop-in for each systemd user service that depends on the DATA drive:
-   ```bash
-   mkdir -p ~/.config/systemd/user/<service>.service.d/
-   echo '[Unit]
-   RequiresMountsFor=/run/media/rightguy/DATA /home/rightguy/.hermes' > ~/.config/systemd/user/<service>.service.d/10-data-mount.conf
-   systemctl --user daemon-reload
-   ```
+ ```bash
+ mkdir -p ~/.config/systemd/user/<service>.service.d/
+ echo '[Unit]
+ RequiresMountsFor=/run/media/rightguy/DATA /home/rightguy/.hermes' > ~/.config/systemd/user/<service>.service.d/10-data-mount.conf
+ systemctl --user daemon-reload
+ ```
 2. Ensure the DATA mount unit is defined in `/etc/fstab` with `nofail` and `x-systemd.device-timeout=0`.
 3. Verify ordering: `systemctl show run-media-rightguy-DATA.mount -p ActiveState -p SubState` and `systemctl --user show <service> -p RequiresMountsFor`.
 4. To test live without reboot: `sudo systemctl restart run-media-rightguy-DATA.mount` then `systemctl --user restart <service>`; verify with `grep nvme1n1p1 /proc/self/mountinfo` to confirm only one mount exists.
@@ -26,11 +26,11 @@ Fix (verified live):
 
 ## Cron workdir and firing
 
-Cron `workdir` must be a durable path (a real git worktree such as `/run/media/rightguy/DATA/dev/worktrees/cron-main`), never under `cache/scratch`: scratch is pruned after 24h idle and the gateway then refuses every fire with `cron.submit refused ... invalid_params field=cwd`. `pistisai-queue-progress` failed 22 runs in a row that way until 2026-12-01. Never run `hermes cron run` in a foreground terminal with a timeout: the CLI owns the run and the timeout kills it mid-flight (side effects unknown). Fire jobs with `cronjob_manage action=run`, which runs them in the gateway.
+Cron `workdir` must be a durable path (a real git worktree such as `/run/media/rightguy/DATA/dev/worktrees/cron-main`), never under `cache/scratch`: scratch is pruned after 24h idle and the gateway then refuses every fire with `cron.submit refused... invalid_params field=cwd`. `pistisai-queue-progress` failed 22 runs in a row that way until. Never run `hermes cron run` in a foreground terminal with a timeout: the CLI owns the run and the timeout kills it mid-flight (side effects unknown). Fire jobs with `cronjob_manage action=run`, which runs them in the gateway.
 
-**Never `hermes cron run` from a terminal, ever.** The gateway's duplicate-run guard (`try_register_running_job`) lives in one process's memory; a separate CLI process bypasses it. On 2026-12-01 two queue runs executed the same job at once in the same worktree (00:49 CLI fire plus 00:55 gateway fire), interleaving `git checkout`, rebase and `gh pr merge` on the same repo, and the CLI one was recorded `unknown` when the scheduler lost its owner. Before any manual fire, run `hermes cron runs <id>` and confirm nothing is `running`.
+**Never `hermes cron run` from a terminal, ever.** The gateway's duplicate-run guard (`try_register_running_job`) lives in one process's memory; a separate CLI process bypasses it. Two queue runs executed the same job at once in the same worktree (00:49 CLI fire plus 00:55 gateway fire), interleaving `git checkout`, rebase and `gh pr merge` on the same repo, and the CLI one was recorded `unknown` when the scheduler lost its owner. Before any manual fire, run `hermes cron runs <id>` and confirm nothing is `running`.
 
-Never overwrite or hand-write `~/.hermes/cron/jobs.json` (no `cp backup jobs.json`, no python json rewrite). On 2026-11-30 a `cp jobs.json.zoid-original jobs.json` restored a Nov 18 copy and silently deleted 4 live project crons (iacle-queue-progress, both issue-progress monitors, Basecamp sync). Change jobs only via `hermes cron edit|pause|resume|create` or `cronjob_manage`, and diff the enabled-job list before/after.
+Never overwrite or hand-write `~/.hermes/cron/jobs.json` (no `cp backup jobs.json`, no python json rewrite). A `cp jobs.json.zoid-original jobs.json` restored a Nov 18 copy and silently deleted 4 live project crons (iacle-queue-progress, both issue-progress monitors, Basecamp sync). Change jobs only via `hermes cron edit|pause|resume|create` or `cronjob_manage`, and diff the enabled-job list before/after.
 
 ## Restore after a wipe or profile rebuild
 
@@ -52,4 +52,4 @@ Kanban reconciliation pitfall: `gh-project-sync.py` seeds cards for OPEN GitHub 
 
 ## GitHub Projects V2 sync
 
-For a shared GitHub Projects V2 kanban mirror, run the sync as its OWN deterministic job (`cronjob_manage create` with `script`, `no_agent=true`, `deliver=local`); the project crons then just read the snapshot instead of each paying the ~90s sync. Verified pitfalls in `gh-project-sync.py`: Projects V2 needs the `project` scope (`gh auth refresh -s project`; `write:project` is invalid); `hermes kanban create` prints `Created t_...`, not JSON; `gh api ... --jq .node_id` returns a bare string, not JSON; `fields { nodes }` is a `ProjectV2FieldConfiguration` union so selections need inline fragments (`... on ProjectV2Field { id name }`), and `createProjectV2Field` returns `projectV2Field`, not `field`. Each cross-run cron also needs its OWN state file (`~/.hermes/cron/state/<project>-queue-state.md`) so it carries merged/closed/blocked forward instead of re-reporting unchanged blockers.
+For a shared GitHub Projects V2 kanban mirror, run the sync as its OWN deterministic job (`cronjob_manage create` with `script`, `no_agent=true`, `deliver=local`); the project crons then just read the snapshot instead of each paying the ~90s sync. Verified pitfalls in `gh-project-sync.py`: Projects V2 needs the `project` scope (`gh auth refresh -s project`; `write:project` is invalid); `hermes kanban create` prints `Created t_...`, not JSON; `gh api... --jq.node_id` returns a bare string, not JSON; `fields { nodes }` is a `ProjectV2FieldConfiguration` union so selections need inline fragments (`... on ProjectV2Field { id name }`), and `createProjectV2Field` returns `projectV2Field`, not `field`. Each cross-run cron also needs its OWN state file (`~/.hermes/cron/state/<project>-queue-state.md`) so it carries merged/closed/blocked forward instead of re-reporting unchanged blockers.
