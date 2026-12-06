@@ -6,18 +6,18 @@ Use this when the user asks for an evaluation of a library, project, or technica
 
 1. **Read the claim** (README, blog, video description).
 2. **Verify the claim with tools**:
-   - GitHub stats: `stars`, `forks`, `open_issues`, `pushed_at` via `api.github.com`.
-   - Issue/PR state: `GET /repos/{owner}/{repo}/issues?state=open&per_page=40`.
-   - GitHub search: `repo:owner/repo is:issue label:bug`.
-   - Extract web content, run a script, call an API — anything that returns raw data.
+ - GitHub stats: `stars`, `forks`, `open_issues`, `pushed_at` via `api.github.com`.
+ - Issue/PR state: `GET /repos/{owner}/{repo}/issues?state=open&per_page=40`.
+ - GitHub search: `repo:owner/repo is:issue label:bug`.
+ - Extract web content, run a script, call an API — anything that returns raw data.
 3. **Look for field reports** (GitHub issues, Hacker News comments, forum posts).
 4. **Cross-check** the claimed numbers and status against the actual state.
 5. **Store verifiable facts** in `fact_store` with `keywords` that match the topic (not the incident).
 6. **Report**:
-   - What the claim is.
-   - What the tools show (data, links, counts).
-   - The gap between claim and reality.
-   - A one-line verdict.
+ - What the claim is.
+ - What the tools show (data, links, counts).
+ - The gap between claim and reality.
+ - A one-line verdict.
 
 ## Pitfalls
 

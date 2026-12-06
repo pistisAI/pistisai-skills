@@ -9,9 +9,9 @@ Each profile keeps its own jobs file: `~/.hermes/cron/jobs.json` for the default
 ```python
 import json, glob
 for p in ['/home/rightguy/.hermes/cron/jobs.json'] + glob.glob('/home/rightguy/.hermes/profiles/*/cron/jobs.json'):
-    for j in json.load(open(p)).get('jobs', []):
-        if j.get('enabled'):
-            print(j['id'], repr(j.get('deliver')), (j.get('origin') or {}).get('chat_id'), j.get('name'))
+ for j in json.load(open(p)).get('jobs', []):
+ if j.get('enabled'):
+ print(j['id'], repr(j.get('deliver')), (j.get('origin') or {}).get('chat_id'), j.get('name'))
 ```
 
 `deliver` forms: `platform:chat_id`; a bare platform (that platform's **home channel**); `bot-chat[:profile]` (injects into the local canonical Bot Chat session, not a messaging chat); or `local`.

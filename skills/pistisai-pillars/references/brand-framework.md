@@ -1,7 +1,7 @@
 # Pistisai brand framework
 
 Reference for `pistisai-pillars`. Sourced from `assets/brand/brand-framework.md` in the
-pistisai-app repo (French original, verified 2026-11-15). The English here is a translation;
+pistisai-app repo (French original, verified. The English here is a translation;
 the Titan/direction/role mapping and palette match the source exactly.
 
 ## The four pillars
@@ -24,9 +24,9 @@ carried by four pillars.
 ## Identity notes
 
 - The logo architecture is a stoa (portico): a pediment with the name, four columns of
-  distinct textures, and a base.
+ distinct textures, and a base.
 - The Stoa Poikile (Painted Stoa) was a real building on the Athenian agora where Zeno taught
-  Stoicism. The concept is a "portico of trust" for the AI era.
+ Stoicism. The concept is a "portico of trust" for the AI era.
 
 ## Palette (from the source)
 
