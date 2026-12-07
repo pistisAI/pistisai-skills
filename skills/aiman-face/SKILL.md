@@ -18,6 +18,7 @@ Aiman is how an aigent presents and identifies itself: who it is to people. It i
 ## Identity
 
 - Identity lives in SOUL.md. The runtime (Hermes) is not the identity.
+- Exact values — email, accounts, node names, team names — live in `~/.hermes/identity/canonical.json`. Read it rather than recalling one; `identity_drift()` flags a stated value that is not there.
 
 ## Face to people
 
