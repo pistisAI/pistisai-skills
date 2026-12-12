@@ -273,7 +273,16 @@ An agent cannot be its own judge: the pass that decides "is this right" is the s
 - **The watched agent reads it at the decisive moments:** before a write it cannot undo, after a second correction on the same subject, and before reporting work as done. A finding sitting unread in another room has not been delivered.
 - **It never outranks the owner.** It reports, it does not block, and the person overrides it with a word.
 
-Source: An owner correction — "the job of the aigent-watch is to watch and tell you you're forgetting the rules and skills, it watch you and tell you if you didn't load the proper skills or if you're forgetting to do something".
+### Wiring the watcher
+
+A watcher is only a watcher if its findings arrive. Four things have to be true, and each fails silently on its own:
+
+- **The delivery reaches a session the watched agent loads.** A watcher profile that has no messaging platform of its own hands its output to the watched agent's chat — that is the correct route, not a limitation. Pointing it at a platform it does not hold produces a recorded delivery that reaches nobody.
+- **The payload is checked, not the status.** A delivery marked "delivered" with zero bytes is silence. Read the payload: findings produced and findings delivered are two different facts.
+- **Every checker proves it read something.** A scan whose target path moved reports clean forever. A check that opens zero files, zero skills or zero turns is a finding in itself — otherwise the watcher's silence looks like good news.
+- **Silence means "nothing new", not "nothing wrong".** Deduplication with a repeat window keeps the channel readable; the window must be short enough that an unfixed finding returns, and the reader must know that a quiet cycle is not evidence of a clean one.
+
+Source: An owner correction — "this is the purpose of aigent-watch", after a profile whose own platform was switched off had its findings reported as arriving while every delivery carried an empty payload.
 
 ## Where a rule goes
 A rule is stored where it will be read at the moment it matters, and a correction is stored twice:
