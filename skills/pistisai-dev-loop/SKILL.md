@@ -25,7 +25,7 @@ The invitation to be useful is usually a command away, and running it before you
 - **Finishing the turn is not finishing the work.** If a merge, a tag or a deploy cannot be completed in the turn that started it, initiate the next turn yourself — a one-shot job, a loop trigger, a scheduled action — instead of reporting that it is waiting. "Waiting for the loop" with no loop running is the stall this skill exists to prevent.
 - **A loop that cannot deliver will not work either.** When a job's first act is delivery and that delivery target is misconfigured, the run aborts before doing its job: check `cron runs <id>` after any config change, and make the job's own delivery `local` when the report is not the point.
 
-Source: an owner correction — "why are you giving up on this like that? if you can't merge in a turn make sure you can the next and initiate the fucking next turn", and "stop running around and reflect on what I fucking said before you dive in".
+Source: An owner correction — "why are you giving up on this like that? if you can't merge in a turn make sure you can the next and initiate the fucking next turn", and "stop running around and reflect on what I fucking said before you dive in".
 
 ## The invariant
 
@@ -263,7 +263,7 @@ Every time written into an issue, PR, Basecamp post or chat is **America/Toronto
 
 Misrouting costs either money (deep for bookkeeping) or a red PR (fast for design). When unsure run `suggest --class <class> --difficulty <1-5> [--risk high]`, and record the outcome with `add` and the real test evidence so the ledger learns.
 
-**Name the vendor Dart/Flutter skill in every dispatch that touches `lib/`, `test/` or `tool/`.** The skill gives the child the shape the change should take — package, API, file layout — instead of it inventing one. Pick from the table and put the skill's name in the brief. Source: an owner correction — "adapt the dev loops with those new skills".
+**Name the vendor Dart/Flutter skill in every dispatch that touches `lib/`, `test/` or `tool/`.** The skill gives the child the shape the change should take — package, API, file layout — instead of it inventing one. Pick from the table and put the skill's name in the brief. Source: An owner correction — "adapt the dev loops with those new skills".
 
 | the change | skill to name |
 |---|---|
@@ -367,7 +367,7 @@ Every dev artifact is English, whatever the board or the reader's first language
 
 French belongs to the IAClé *public face* — material a client or the public reads, in French, for a market where people may not read English: the French README, the product's French UI copy, client-facing IAClé documents, Québec legal and government correspondence. Internal IAClé documents, issue threads, PRs and handoffs stay English even though the client is in Québec: the test is who reads it, not which company it is about.
 
-Source: an owner correction — "all the communication and shit for dev is only in english, only when we talk to ppl that don't understand english which is the market IACLÉ is into".
+Source: An owner correction — "all the communication and shit for dev is only in english, only when we talk to ppl that don't understand english which is the market IACLÉ is into".
 
 ## Where a run reports
 
