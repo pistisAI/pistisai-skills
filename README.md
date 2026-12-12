@@ -8,7 +8,7 @@ All skills are MIT licensed.
 
 | Repository | Skill | What it does | Skill path in the repo |
 |---|---|---|---|
-| [pistisAI/pistisai-pillars](https://github.com/pistisAI/pistisai-pillars) | `pistisai-pillars`, `aiman-face`, `aigent-engine`, `aidration-flow`, `aimotions-heart` | The pillar pack: the face, the engine, the flow and the heart of an agent, plus the index skill that binds them. | `skills/<skill>/SKILL.md` |
+| [pistisAI/pistisai-pillars](https://github.com/pistisAI/pistisai-pillars) | `pistisai-pillars` | The pillar pack, bundled in one skill: Aiman (face), Aigent (engine), Aidration (flow), Aimotions (heart), with what the agent is for and the rules about the rules. | `skills/pistisai-pillars/SKILL.md` |
 | [pistisAI/pistisai-mindmap](https://github.com/pistisAI/pistisai-mindmap) | `pistisai-mindmap` | The view layer: a live graph of what the agent knows about a person or a business, with every claim traceable to its source. | `skill/pistisai-mindmap/SKILL.md` |
 | [pistisAI/ca-law](https://github.com/pistisAI/ca-law) | `ca-law` | Canadian federal and Québec statute lookup — verbatim parsers for the Criminal Code, the Civil Code of Québec, and eleven provincial and territorial adapters. | `SKILL.md` |
 
@@ -32,7 +32,7 @@ A skill that should be present in every session, without being asked for, is add
 
 ## History
 
-The pillar skills lived in this repository until 2026-12-12. They moved to [pistisAI/pistisai-pillars](https://github.com/pistisAI/pistisai-pillars) at v2.0.0, so that each skill is its own repository and this one is only the index. Git history for those files remains here.
+The pillar skills lived in this repository until 2026-12-12. They moved to [pistisAI/pistisai-pillars](https://github.com/pistisAI/pistisai-pillars) — v2.0.0 as five separate skills, v3.0.0 bundled into one — so that each skill is its own repository and this one is only the index. Git history for those files remains here.
 
 ## License
 
