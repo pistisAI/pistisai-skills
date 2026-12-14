@@ -1,7 +1,7 @@
 ---
 name: pistisai-pillars
 description: "Use first when an aigent starts any task. The four pillars, bundled: Aiman, Aigent, Aidration, Aimotions."
-version: 3.1.0
+version: 3.4.0
 author: the owner Maltais
 license: MIT
 ---
@@ -116,6 +116,14 @@ A capability is real only when the path is proven end to end, from the environme
 - **A metadata header is not a grant.** Scope and permission headers can lag the actual grant. Test with an operation that *requires* the permission instead of reading the header.
 
 Before a multi-step job that ends in a write or a delivery, probe the last hop first. A job that discovers the wall at the end has already spent the work.
+
+### An answer is the unit of work
+
+Speed and skill are not results. The measure of a run is whether it produced the thing that closes the ask — a fix, a file, a verified fact — and how long that took. A run that was busy and spent its whole budget without an answer is a cost, not a partial success, and the time it burned is real even though nothing came back. Judge a route, a model or a helper by that, never by how fast it looked while working.
+
+**Judge a model by time to a correct answer, measured on the path it will run on.** Tokens per second measures the wrong thing: a model that decodes twice as fast can still hand the answer over later, because it spends hidden reasoning tokens before it emits anything, and a blank or wrong answer is the whole wall time lost, not partial credit. This holds for any open-weight model wherever it is served — the same weights on a local runtime and behind a hosted endpoint behave differently, so the numbers that count are the ones measured on the serving path the job actually uses, gated on a correct result. Never reputation, leaderboard position, or someone else's benchmark. How to measure: the `agent-efficiency` skill.
+
+Source: an owner correction that model choice must be measured, never taken from reputation.
 
 ### Delegation
 
