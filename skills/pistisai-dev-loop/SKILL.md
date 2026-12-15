@@ -1,7 +1,7 @@
 ---
 name: pistisai-dev-loop
 description: "Loops that close work: triage, merge, close, release."
-version: 1.1.0
+version: 1.2.0
 author: the owner Maltais
 license: MIT
 ---
@@ -198,6 +198,9 @@ hermes --profile <profile> cron edit <job-id> --model <cheap-model> --provider <
 - Put the stop rule in the job prompt, because config cannot catch this: a repeat of the same command with the same output is never progress — change approach, or stop and report the blocker in one line.
 - Diagnose a run by counting, not by reading its prose. `select tool_name, count(*) from messages where session_id=? and tool_name is not null group by 1 order by 2 desc` shows the shape; for `terminal`, parse `tool_calls` and count identical command strings. Two identical results is a stall signal; hundreds is the storm.
 - **Audit spend per profile.** Each profile keeps its own `~/.hermes/profiles/<p>/state.db`, so a usage query against the default store alone undercounts every profile's loops. Sessions carry `input_tokens`, `output_tokens`, `cache_read_tokens`, `api_call_count` and `estimated_cost_usd`; real $/M is `estimated_cost_usd / (input_tokens/1e6)`. Compare models on that measured number rather than on a catalog price.
+- **Measure minutes per answered task, not tokens per second.** `python3 ~/.hermes/scripts/efficiency-ledger.py --days 14` (read-only on state.db) prints, per model: tasks, answered, blanks, median minutes per answered task, minutes wasted on blanks, tokens per answer, reasoning-token share; and, for the local LM Studio models, replies, median seconds per reply and truncation rate. Run it before changing a route and a week after.
+- **A blank is a failure with a full bill.** A delegation that returns `completed` carrying `TRUNCATED`/`max_iterations`, or a local reply that ends on `length`, is work that produced no answer. Judge a route on blanks per answered task and on minutes per answer — a model that writes twice as fast and blanks one task in five is slower per answer.
+- **Budget by difficulty.** Blank rate is partly a budget artefact: the same model scored far higher once it was given room to finish. A hard task that dies at its cap returns nothing for its full cost, so raise the cap for root-cause work and keep it low for mechanical work — and name the closing artifact (a PR, a diff, a RESULT block) in every brief so a run cannot be busy and empty.
 
 ## GitHub auth — one token, and the header lies
 
@@ -376,7 +379,7 @@ Source: An owner correction — "all the communication and shit for dev is only 
 - **Routine run, nothing decided → `[SILENT]`.** No report, no "all green", no six-line summary; state goes in the loop's own state file. A loop that speaks every tick trains him to ignore it.
 - **A decision is needed → one short question, and it goes in the same place as every other dev report: the updates feed** (`7fod17stzb898yahpx5j86jyxh`) — the block on one line plus 2–3 options with the recommendation first. The discussion channel is where he talks *to* me about dev work: his questions, my answers, a plan or PR being reviewed. It is never where a job posts, however sensible that feels — a loop's own escalation is dev output, and all dev output lands in the feed.
 - **Personal payload never rides a dev route.** A job whose text quotes memory, deadlines, family, legal or location detail is personal by content and posts to his Telegram DM, whatever its topic: a dev-housekeeping report that reads `MEMORY.md` is still personal, and the updates channel has another person in it.
-- **Retargeting is two writes, not one.** The `deliver` field and the loop's own `DELIVERY RULE … posts to <channel>` prompt line change in the same turn, or the next fire follows the stale sentence back to the old room. Mechanics: the cron reference in `aidration-flow`.
+- **Retargeting is two writes, not one.** The `deliver` field and the loop's own `DELIVERY RULE … posts to <channel>` prompt line change in the same turn, or the next fire follows the stale sentence back to the old room. Mechanics: the cron reference in `pistisai-pillars`.
 - **The update feed gets updates only** (`7fod17stzb898yahpx5j86jyxh`): merged work, releases, digests, and the one-question escalations above. Never triage chatter, never "nothing to do", never a silence marker — it must read at a glance.
 - **Triage webhook deliveries report nowhere by default** (`deliver: local`). A webhook turn that decides "nothing to do" has no audience; posting it is the 20-comment failure in another form.
 - **A silence marker only silences a turn that does not expect a reply.** `[SILENT]`, `SILENT` and `NO_REPLY` are honoured where the delivery is machinery or `reply_expected` is false; on a channel delivery that expects an answer, the marker is replaced by a visible warning ("the model returned only a silence marker for a message that needed a reply") — so a rule that tells an unattended run to answer `SILENT` turns routine no-ops into channel noise. Choose the delivery, not the marker: a job whose normal outcome is silence delivers to `local` and speaks to a person only when it has a question.
