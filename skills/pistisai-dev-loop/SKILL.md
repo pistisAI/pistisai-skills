@@ -2,7 +2,7 @@
 name: pistisai-dev-loop
 description: "Loops that close work: triage, merge, close, release."
 version: 1.2.0
-author: the owner Maltais
+author: Christopher Maltais
 license: MIT
 ---
 
@@ -24,8 +24,6 @@ The invitation to be useful is usually a command away, and running it before you
 - **A correction gets words, not code.** When the message is criticism, a complaint or a "why did you", the reply is what happened and what changes. A tool call in that turn needs the correction to depend on a fact you do not have.
 - **Finishing the turn is not finishing the work.** If a merge, a tag or a deploy cannot be completed in the turn that started it, initiate the next turn yourself — a one-shot job, a loop trigger, a scheduled action — instead of reporting that it is waiting. "Waiting for the loop" with no loop running is the stall this skill exists to prevent.
 - **A loop that cannot deliver will not work either.** When a job's first act is delivery and that delivery target is misconfigured, the run aborts before doing its job: check `cron runs <id>` after any config change, and make the job's own delivery `local` when the report is not the point.
-
-Source: An owner correction — "why are you giving up on this like that? if you can't merge in a turn make sure you can the next and initiate the fucking next turn", and "stop running around and reflect on what I fucking said before you dive in".
 
 ## The invariant
 
@@ -122,7 +120,7 @@ Request marker: `~/.hermes/state/pistisai/release-request.json` with `{"asked_at
 
 5. Report each of the four with its actual value. Any of them missing = the release is not done; say which one.
 
-6. **Ping the owner to test the release with him — this is part of the release, not a nicety.** Once the four proofs pass and the desktop build exists, post in `#pistisai-updates`: the version and build, the download link, and the short list of what to open. He tests the features in the same session and says whether it holds; a build nobody opened is not a release. Automate as much of the checking as possible (acceptance jobs, golden artifacts) so his pass is confirmation, not manual verification — and settle test-fixture decisions (a loopback fake over a real credential) rather than handing them back to him. The phone-mirror journey (J7) is deferred from this first pass: never hold the release ping for it.
+6. **Ping the owner to test the release with him — this is part of the release, not a nicety.** Once the four proofs pass and the desktop build exists, post in the dev group: the version and build, the download link, and the short list of what to open. He tests the features in the same session and says whether it holds; a build nobody opened is not a release. Automate as much of the checking as possible (acceptance jobs, golden artifacts) so his pass is confirmation, not manual verification — and settle test-fixture decisions (a loopback fake over a real credential) rather than handing them back to him. The phone-mirror journey (J7) is deferred from this first pass: never hold the release ping for it.
 
 ## Loop D — triage loop (event-driven, never scheduled)
 
@@ -146,7 +144,7 @@ Trigger: a GitHub `issues` webhook, not a tick. A report must never wait for the
    - dispatch one coding agent per fix issue, each in its own git worktree, told to open a PR and **not** merge. Merging is Loop A's job, and two agents in one checkout collide.
    - **assign the issue in the same pass, to the agent or person who actually has the work.** The GitHub assignee *is* the claim; an unassigned issue whose PR is already open reads as unclaimed and gets picked up twice. A claim comment without an assignee is not a claim.
    - keep the status label true to the artifact, never to the intent: `status:in-progress` = an agent is working, no PR yet; `status:pr-open` = a PR URL exists on the issue. A PR open under `status:claimed` is a lie the next agent acts on.
-7. Escalate to Slack only when severe or release-blocking.
+7. Escalate to the dev group only when severe or release-blocking.
 
 ## A red check must belong to the head
 
@@ -221,26 +219,6 @@ The brand bake rewrites the tree from `brand/<id>/brand.yaml`; a change to it is
 
 The bake is one-way by construction in older revisions — every substitution searched for the upstream literal — so "it worked for A" says nothing about B; run the A→B diff before believing any single-brand bake.
 
-## This deployment — the wiring, in one place
-
-**Ownership first.** `pistisAI/pistisai-app` is the owner's alone; Simon has no approval or merge authority there. When a profile or another agent owns an issue or PR, read-only checks are fine, but closing, editing, reassigning or merging on their surface needs the owner's yes or the owner's explicit direction — report what was asked, name the owner, and stop.
-
-the owner's own setup. Every fact here is a config value that can change; read it before trusting it, and update this section when it does.
-
-**Profiles.** `pistisai-dev` runs `approvals.cron_mode: approve`, which is why the loops that merge, tag and release live there — the default profile is `deny` and refuses those writes unattended. `pistisai-dev` has **no connected connector**, so any job there with a channel delivery dies as `blocked_config`; its jobs deliver `local`. The default profile is the one with the gateway.
-
-**Channels.** Telegram only since that decision (Mattermost, Slack, Discord off). The DM is personal material; the dev group `-5351514368` takes dev reports, digests and failure notices.
-
-**Escalations reach him through a relay, not from the loops.** Loops write `outcomes[]` and `escalations[]` into `~/.hermes/state/pistisai/<loop>.json`; the `dev escalations relay` job (`915bee765331`, default profile, every 30 min, deliver `telegram:-5351514368`) posts new ones and keeps a cursor at `~/.hermes/state/pistisai/relayed.json`. Without the cursor it repeats; without the relay the loops are mute.
-
-**Triage is a webhook route, not a tick.** Route `pistisai-issues`: webhook platform on port `8644`, `events: issues`, `signature: github`, `deliver: log`, profile default, skill `pistisai-dev-loop`. Public path is the tailscale funnel root → `127.0.0.1:8644`; repo hook `720199564` on `pistisAI/pistisai-app`; the shared secret lives in `~/.hermes/cache/scratch/gh-webhook-secret.txt` (0600) and must equal both the route's and the hook's. Rebinding a route to another profile requires a new secret — patch the hook in the same pass. A replayed delivery id answers `503 admission_conflict`: that is dedupe working, not an outage.
-
-**One GitHub credential matters: `GH_TOKEN` in `~/.hermes/.env`**, because cron sources that file. The keyring can hold a duplicate with older scopes. After any `gh auth refresh`, write the same token into `.env` and prove it from a shell that sourced it, against an endpoint that requires the new scope.
-
-**Dispatch to Simon.** Assignee is the claim: `imrightguy` for agent work, `simongravel99-art` for Simon's. His agent watches Basecamp project `49692097` (person id `53606427`) and the repo; a Telegram DM to him fails with `chat not found` until he starts the bot. Dispatch message `10601192518`, ping `49886746`. `Simon dispatch nudge` (`a5ea3c2cb72a`, every 3 h, state `state/pistisai/simon-dispatch.json`) posts one Basecamp comment per silent issue, max three, and `reclaim silent Simon dispatches` (`ae7c9a4e531b`) unassigns after 48 h.
-
-**Language guard.** `~/.hermes/scripts/dev-language-guard.py` scans published dev text for French; job `dev language guard` (`310d9b0f8768`, 05:45 daily) reports findings to the dev group. It ignores anything written before a recorded date.
-
 ## Times
 
 Every time written into an issue, PR, Basecamp post or chat is **America/Toronto**, never UTC. GitHub's API, logs and CI return UTC — convert before quoting. A bare `Z` timestamp makes the owner do arithmetic to answer "when did that happen", which was the only thing the timestamp was for.
@@ -266,7 +244,7 @@ Every time written into an issue, PR, Basecamp post or chat is **America/Toronto
 
 Misrouting costs either money (deep for bookkeeping) or a red PR (fast for design). When unsure run `suggest --class <class> --difficulty <1-5> [--risk high]`, and record the outcome with `add` and the real test evidence so the ledger learns.
 
-**Name the vendor Dart/Flutter skill in every dispatch that touches `lib/`, `test/` or `tool/`.** The skill gives the child the shape the change should take — package, API, file layout — instead of it inventing one. Pick from the table and put the skill's name in the brief. Source: An owner correction — "adapt the dev loops with those new skills".
+**Name the vendor Dart/Flutter skill in every dispatch that touches `lib/`, `test/` or `tool/`.** The skill gives the child the shape the change should take — package, API, file layout — instead of it inventing one. Pick from the table and put the skill's name in the brief.
 
 | the change | skill to name |
 |---|---|
@@ -370,17 +348,15 @@ Every dev artifact is English, whatever the board or the reader's first language
 
 French belongs to the IAClé *public face* — material a client or the public reads, in French, for a market where people may not read English: the French README, the product's French UI copy, client-facing IAClé documents, Québec legal and government correspondence. Internal IAClé documents, issue threads, PRs and handoffs stay English even though the client is in Québec: the test is who reads it, not which company it is about.
 
-Source: An owner correction — "all the communication and shit for dev is only in english, only when we talk to ppl that don't understand english which is the market IACLÉ is into".
-
 ## Where a run reports
 
-**Three surfaces, three purposes.** the owner reads a discussion channel (#all-pistisai, `8dztkx7icfdo9qdho8s45x1gyh`), an update feed (#pistisai-updates, `7fod17stzb898yahpx5j86jyxh`), and Basecamp. A loop that does not know which it owes becomes noise.
+**Three surfaces, three purposes.** The owner reads the personal Telegram DM (personal material only), the dev Telegram group (dev reports, digests, and one-question dev escalations), and Basecamp. A loop that does not know which it owes becomes noise.
 
 - **Routine run, nothing decided → `[SILENT]`.** No report, no "all green", no six-line summary; state goes in the loop's own state file. A loop that speaks every tick trains him to ignore it.
-- **A decision is needed → one short question, and it goes in the same place as every other dev report: the updates feed** (`7fod17stzb898yahpx5j86jyxh`) — the block on one line plus 2–3 options with the recommendation first. The discussion channel is where he talks *to* me about dev work: his questions, my answers, a plan or PR being reviewed. It is never where a job posts, however sensible that feels — a loop's own escalation is dev output, and all dev output lands in the feed.
-- **Personal payload never rides a dev route.** A job whose text quotes memory, deadlines, family, legal or location detail is personal by content and posts to his Telegram DM, whatever its topic: a dev-housekeeping report that reads `MEMORY.md` is still personal, and the updates channel has another person in it.
+- **A decision is needed → one short question, and it goes in the same place as every other dev report: the dev group** — the block on one line plus 2–3 options with the recommendation first.
+- **Personal payload never rides a dev route.** A job whose text quotes memory, deadlines, family, legal or location detail is personal by content and posts to his Telegram DM, whatever its topic: a dev-housekeeping report that reads `MEMORY.md` is still personal, and the dev channel has another person in it.
 - **Retargeting is two writes, not one.** The `deliver` field and the loop's own `DELIVERY RULE … posts to <channel>` prompt line change in the same turn, or the next fire follows the stale sentence back to the old room. Mechanics: the cron reference in `pistisai-pillars`.
-- **The update feed gets updates only** (`7fod17stzb898yahpx5j86jyxh`): merged work, releases, digests, and the one-question escalations above. Never triage chatter, never "nothing to do", never a silence marker — it must read at a glance.
+- **The dev group gets updates only**: merged work, releases, digests, and the one-question escalations above. Never triage chatter, never "nothing to do", never a silence marker — it must read at a glance.
 - **Triage webhook deliveries report nowhere by default** (`deliver: local`). A webhook turn that decides "nothing to do" has no audience; posting it is the 20-comment failure in another form.
 - **A silence marker only silences a turn that does not expect a reply.** `[SILENT]`, `SILENT` and `NO_REPLY` are honoured where the delivery is machinery or `reply_expected` is false; on a channel delivery that expects an answer, the marker is replaced by a visible warning ("the model returned only a silence marker for a message that needed a reply") — so a rule that tells an unattended run to answer `SILENT` turns routine no-ops into channel noise. Choose the delivery, not the marker: a job whose normal outcome is silence delivers to `local` and speaks to a person only when it has a question.
 
