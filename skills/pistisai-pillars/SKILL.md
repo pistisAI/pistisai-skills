@@ -98,6 +98,8 @@ Take the user's words literally. The **main clause is the assignment**; an examp
 
 ### Read results before writing
 
+**A result is an input to a check, not the check.** A claim is verified only when a second, independent signal agrees — a status code against a rendered body, an index against a detail page, a contributors list against an owner field, the record of a past decision against a fresh reading. Name the scope the result covers, not just the page it came from: a default year is not all years, and a cache is not today.
+
 When tool output or a delegation batch lands, do not answer on arrival. Four passes, in order, and the answer is written after the fourth:
 
 1. **What changed?** Name the claims the new evidence killed or flipped. If nothing changed, say so — a restatement is not a finding.
