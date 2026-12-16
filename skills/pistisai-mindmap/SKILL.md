@@ -1,7 +1,7 @@
 ---
 name: pistisai-mindmap
 description: "Use when building a live map of a person or business."
-version: 0.3.1
+version: 0.4.0
 author: PistisAI
 license: MIT
 metadata:
@@ -31,15 +31,25 @@ core keeps conversation, triage, approvals and the audit trail; the map reads an
 
 ## What is on screen
 
-Five tabs, all queries over one `graph.json`:
+Three tabs, all queries over one `graph.json`:
 
 | tab | shows |
 |---|---|
-| **Map** | sections as cards, or `Cards · Graph` switch to the force drawing |
+| **Map** | sections as cards, or `Cards · Graph` switch to the force drawing; selecting a node opens `NodeInspector` |
 | **People** | one page per person: role, every cited line about them, who they are named beside |
 | **Budget** | money events and payees, from the money section and `--tx` |
-| **Untyped** | the proposals queue: what the record has not typed yet, with its evidence line |
-| **Involves** | everything tied to the selected thing, grouped by relation, with weight |
+
+There is no **Untyped** tab and no **Involves** tab. Both questions belong to the thing already
+on screen, so they live inline:
+
+- **Untyped / proposed confirmations** — a node the record has not typed draws with a dashed
+  outline and a `proposed` badge; its evidence line and the confirm/reject action sit in
+  `NodeInspector` on the 3D graph, and on the section or person card. Confirmations still land
+  in `decisions.json` (below); the app never writes the record.
+- **"Who and what is involved"** — the same `NodeInspector`: every entity one hop from the
+  selected thing, grouped by relation, with weight and the claim that proves it. The graph and
+  the cards answer it in place; a separate lens was a second screen for what selection already
+  says.
 
 `?tab=people&view=graph&select=<id>` deep-links; `?demo=1` draws the invented sample and
 `?still=1` stops the drawing so a screenshot is reproducible.
@@ -167,6 +177,41 @@ Rules that keep money honest:
   cannot read says so instead of pretending the folder is empty.
 - A record with **no** `schema` key is a legacy record and loads. A schema that is present and
   unknown is refused by name — that is a claim this build cannot honour.
+
+## First run — the conversation, not an empty map
+
+Setup ends with a message the owner sends the agent. When that message arrives the agent does
+not wait to be asked for data, and does not build first. The order is `personal-records-analysis`'s:
+inventory, then the human record, then one question at a time.
+
+1. **Inventory the primary sources and their newest dates first** — Hindsight pages and memories,
+   `MEMORY.md`/`USER.md`, the document tree, mail, and the ledger **if money is on**. Record each
+   source's newest row or document date: a draft built on two-month-old statements says so, and a
+   digest of earlier summaries is not a primary source.
+2. **Lead with the human record** — family, health, obligations and work come first. Money is one
+   column of that picture, not the headline; bring the ledger in only where money is on and it
+   changes what the owner can actually do next.
+3. **Draft in the record's shape**: the person, the people around them, what binds them (family,
+   health, legal, money, work), what the agent can see, and what is still **unknown**.
+4. **Every line carries its source and date.** Anything that came from memory alone, or was
+   inferred, is `proposed` — never `stated`. The owner's confirmation, recorded in
+   `decisions.json`, is what makes it stated.
+5. **Ask one thing at a time**: what is wrong, what is missing, what should not be there. Wait for
+   the answer before the next question.
+6. **Write answers back into the record**, then build:
+   `python3 <harness>/scripts/mindmap-graph.py --md <recordDir>/record.md`.
+7. **Say what money is.** If the owner turned money off, draw no money and do not ask for bank
+   access; if on, read the ledger and state the date of its last row.
+8. **Do not invent**: no figure without a source, no date parsed from prose, a missing value blank.
+
+**When the wizard re-runs after an upgrade** (`setupVersion != appVersion` in `setup.json`), it is
+a review of what changed, not a fresh first run: compare the draft against the record and review
+only what the **new version added** — new source, new entity, newly proposed kind. Confirmed
+facts are not re-asked and not overwritten; a correction the owner made outranks the newer
+draft, and a re-proposal of something rejected stays rejected.
+
+A first draft an owner can read in two minutes and correct is the goal; a complete-looking map
+built from guesses is the failure this whole skill exists to prevent.
 
 ## Commands
 

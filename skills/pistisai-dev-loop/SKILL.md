@@ -8,6 +8,8 @@ license: MIT
 
 # pistisai-dev-loop
 
+**Dev bot** is the developer agent: it owns its own worktrees (`~/.hermes/work/`, the scratch clones) and does the dev work. The pistisai-dev loops — merge, release, issue, close — are *part* of what dev bot does, not its whole identity; this skill is that part's manual. `pistisai-dev` is only the profile directory dev bot runs those loops under. the agent is the default-profile agent, a separate agent from dev bot.
+
 One loop, one outcome, one verifier. A loop that reports activity is not a loop; it is a status feed. The test of a run is: did an outcome move, and can every claim in the report be traced to a command you ran in this run?
 
 ## Where these loops run
@@ -274,8 +276,8 @@ Three rules keep the table honest:
 
 **Sign every artifact you post as `imrightguy`.** the owner's decision: acting under his GitHub identity is fine, but the artifact must say which agent did it, so nothing an agent writes is mistaken for him.
 
-- Issue and PR comments, and PR bodies: end with one line — `— the agent (Hermes agent)` or `— pistisai-dev (Hermes agent)`. No essays around it.
-- Commits: author the commit under **the account that owns the repo**, read from the account itself — `git config user.name "$(gh api user --jq .name)"` and the noreply form `"$(gh api user --jq '.id')+$(gh api user --jq .login)@users.noreply.github.com"`, set repo-locally — and add the trailer `Agent: zoid` (or `Agent: pistisai-dev`) as the last line of the message body. Hand-typing the address is how a wrong one gets created; derive it, every time, from the account that will own the commit. Never invent an author identity of your own: an author name and email that no GitHub account owns shows up in the org's repos as an **anonymous contributor with a stranger's name** ("the agent Maltek", on 81 commits across four repos, with three different invented emails), which is exactly the kind of thing the owner has to stop and ask about. The attribution belongs in the trailer, where it is visible and cannot be mistaken for a person.
+- Issue and PR comments, and PR bodies: end with one line — `— dev bot (Hermes agent)` when the dev bot acts; the agent signs `— the agent (Hermes agent)`. No essays around it.
+- Commits: author the commit under **the account that owns the repo**, read from the account itself — `git config user.name "$(gh api user --jq .name)"` and the noreply form `"$(gh api user --jq '.id')+$(gh api user --jq .login)@users.noreply.github.com"`, set repo-locally — and add the trailer `Agent: zoid` (or `Agent: dev-bot` when the dev bot acts) as the last line of the message body. Hand-typing the address is how a wrong one gets created; derive it, every time, from the account that will own the commit. Never invent an author identity of your own: an author name and email that no GitHub account owns shows up in the org's repos as an **anonymous contributor with a stranger's name** ("the agent Maltek", on 81 commits across four repos, with three different invented emails), which is exactly the kind of thing the owner has to stop and ask about. The attribution belongs in the trailer, where it is visible and cannot be mistaken for a person.
 
 **A contributor list is a public claim about who wrote the code.** Before pushing to a repo in the org, read what it currently says: `gh api "repos/<org>/<repo>/contributors?anon=1"` — an `Anonymous` entry is a commit email no account claims, and it will read as a stranger on the repository page. Fix the history, not just the next commit (`git filter-branch --env-filter` mapping every invented address to the owner's noreply, then `--force` push), and re-read the `/commits` endpoint afterwards because `/contributors` is cached for hours and keeps reporting the old name.
 - A squash-merge performed from this machine attributes the merge to the account; that is accepted. The signature is what makes the work attributable, not the account.
